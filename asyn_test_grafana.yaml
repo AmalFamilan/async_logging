@@ -1,0 +1,38 @@
+version: "3"
+
+networks:
+  async-loki:
+
+services:
+
+  async-loki:
+    image: grafana/loki:latest
+    ports:
+      - "3110:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    user: root
+    networks:
+      - async-loki
+
+  async-grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "2222:3000"
+    environment:
+      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_SERVER_ROOT_URL=https://devdash.deepgrade.app
+      - GF_SERVER_DOMAIN=devdash.deepgrade.app
+      - GF_SERVER_PROTOCOL=https
+      - GF_SERVER_CERT_FILE=/etc/grafana/ssl/grafana.cert
+      - GF_SERVER_CERT_KEY=/etc/grafana/ssl/grafana.key
+    user: root
+    volumes:
+      - ./grafana:/var/lib/grafana
+      - /home/ubuntu/ssl-app-cert:/etc/grafana/ssl:ro
+    networks:
+      - async-loki
+
+
+
